@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة من سيربح الجوائز - الملف الشخصي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2B48C;
+            --accent-color: #A52A2A;
+            --light-color: #FAF3E0;
+            --dark-color: #5C4033;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --gold-color: #FFD700;
+            --silver-color: #C0C0C0;
+            --bronze-color: #CD7F32;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--light-color) 0%, #f8f0e0 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+        
+        header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            font-size: 32px;
+            color: var(--primary-color);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .welcome-msg {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1400px;
+        }
+        
+        .profile-box, .admin-box {
+            background: linear-gradient(135deg, #fffaf5 0%, #f5ebdc 100%);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 380px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(210, 180, 140, 0.3);
+        }
+        
+        .profile-box::before, .admin-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .profile-box:hover, .admin-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        img.profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            object-fit: cover;
+            border: 4px solid var(--secondary-color);
+            transition: transform 0.3s;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            background: white;
+            padding: 5px;
+        }
+        
+        img.profile-img:hover {
+            transform: scale(1.05);
+        }
+        
+        h2, h3 {
+            margin: 15px 0;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .score-display {
+            background: linear-gradient(135deg, #f8f4ef 0%, #e9dfd1 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 12px 0;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border: 2px solid var(--secondary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        .score-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .score-value {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .total-score {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid var(--gold-color);
+        }
+        
+        .total-score .score-value {
+            color: white;
+            font-size: 1.6rem;
+            -webkit-text-fill-color: white;
+            background: none;
+        }
+        
+        input[type="number"], input[type="text"], input[type="password"] {
+            border: 1px solid #ddd;
+            font-family: 'Cairo', sans-serif;
+            text-align: center;
+            padding: 8px;
+            width: 100%;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+        
+        input[type="number"]:focus, input[type="text"]:focus, input[type="password"]:focus {
+            background: #e7e4dd;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            border-color: var(--secondary-color);
+        }
+        
+        button {
+            margin-top: 15px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0,0,0,0.2);
+        }
+        
+        .logout {
+            background: var(--error-color);
+            width: auto;
+            padding: 12px 25px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .logout:hover {
+            background: #c82333;
+        }
+        
+        .delete-btn {
+            background: var(--error-color);
+            margin-top: 8px;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        
+        input[type="file"] {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px dashed var(--secondary-color);
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        input[type="file"]:hover {
+            background: #f0f0f0;
+            border-color: var(--primary-color);
+        }
+        
+        .admin-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .student-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: #f9f9f9;
+            border-radius: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .student-card:hover {
+            background: #f0f0f0;
+            transform: translateX(-5px);
+        }
+        
+        .medal {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-right: 10px;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+        }
+        
+        .gold {
+            background: var(--gold-color);
+            color: #856404;
+        }
+        
+        .silver {
+            background: var(--silver-color);
+            color: #6c757d;
+        }
+        
+        .bronze {
+            background: var(--bronze-color);
+            color: white;
+        }
+        
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9f9f9;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+        
+        .toggle-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .student-management {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .student-management:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .student-info {
+            flex-grow: 1;
+            margin-bottom: 10px;
+        }
+        
+        .student-scores {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+        
+        .password-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .profile-box, .admin-box {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            header h1 {
+                font-size: 26px;
+            }
+            
+            .student-management {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .student-actions {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 10px;
+            }
+            
+            .student-scores {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>مسابقة من سيربح الجوائز</h1>
+</header>
+
+<div class="welcome-msg" id="welcomeMsg">مرحباً، </div>
+
+<div class="container" id="container"></div>
+
+<script>
+// محاكاة نظام التخزين الخارجي
+class ExternalStorage {
+    constructor() {
+        this.storageKey = 'external_storage_data';
+        this.init();
+    }
+    
+    init() {
+        // تهيئة التخزين الخارجي إذا لم يكن موجوداً
+        if (!localStorage.getItem(this.storageKey)) {
+            const initialData = {
+                settings: { hideExtraPoints: false, hidePasswords: true },
+                students: [],
+                registeredUsers: []
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(initialData));
+        }
+    }
+    
+    // جلب جميع البيانات
+    getAllData() {
+        const data = localStorage.getItem(this.storageKey);
+        return JSON.parse(data || '{}');
+    }
+    
+    // حفظ جميع البيانات
+    saveAllData(data) {
+        localStorage.setItem(this.storageKey, JSON.stringify(data));
+    }
+    
+    // جلب بيانات محددة
+    getData(key) {
+        const allData = this.getAllData();
+        return allData[key] || null;
+    }
+    
+    // حفظ بيانات محددة
+    saveData(key, value) {
+        const allData = this.getAllData();
+        allData[key] = value;
+        this.saveAllData(allData);
+    }
+    
+    // حذف جميع البيانات (لأغراض التطوير)
+    clearAllData() {
+        localStorage.removeItem(this.storageKey);
+        this.init();
+    }
+}
+
+// إنشاء مثيل من نظام التخزين الخارجي
+const externalStorage = new ExternalStorage();
+
+let username = localStorage.getItem("username");
+if(!username){ window.location.href="index.html"; }
+
+// جلب بيانات الإعدادات من التخزين الخارجي
+let settings = externalStorage.getData("settings") || { 
+    hideExtraPoints: false, 
+    hidePasswords: true 
+};
+let students = externalStorage.getData("students") || [];
+
+// جلب قائمة المستخدمين المسجلين
+let registeredUsers = externalStorage.getData("registeredUsers") || [];
+
+function saveSettings() {
+    externalStorage.saveData("settings", settings);
+}
+
+function saveStudents(){ 
+    externalStorage.saveData("students", students);
+}
+
+function saveRegisteredUsers() {
+    externalStorage.saveData("registeredUsers", registeredUsers);
+}
+
+function calcTotal(student){
+    let q = parseInt(student.q)||0;
+    let t = parseInt(student.t)||0;
+    let s = parseInt(student.s)||0;
+    let a = parseInt(student.a)||0;
+    
+    // إذا كانت الإعدادات تخفي النقاط الإضافية، لا تضفها للمجموع
+    if (settings.hideExtraPoints) {
+        student.total = q+t+s;
+    } else {
+        student.total = q+t+s+a;
+    }
+    
+    // إضافة طابع زمني لأخر تحديث
+    student.lastUpdate = Date.now();
+    
+    saveStudents();
+    return student.total;
+}
+
+function createStudentProfile(student){
+    let div = document.createElement("div");
+    div.className="profile-box";
+    
+    let extraPointsDisplay = '';
+    if (!settings.hideExtraPoints) {
+        extraPointsDisplay = `
+        <div class="score-display">
+            <span class="score-label">الإضافية:</span>
+            <span class="score-value">${student.a || 0}</span>
+        </div>`;
+    }
+    
+    // حساب المجموع بناءً على الإعدادات الحالية
+    let totalScore = settings.hideExtraPoints ? 
+        (parseInt(student.q)||0) + (parseInt(student.t)||0) + (parseInt(student.s)||0) : 
+        student.total || 0;
+    
+    div.innerHTML=`
+        <img src="${student.image || 'https://via.placeholder.com/140x140/f5f5dc/8B4513?text=صورة+الملف'}" class="profile-img" alt="صورة ${student.username}">
+        <h2>${student.username}</h2>
+        
+        <input type="file" accept="image/*" onchange="changeImage(this,'${student.username}')">
+        
+        <div class="total-score">
+            المجموع الكلي: <span class="score-value">${totalScore}</span>
+        </div>
+        
+        <div class="score-display">
+            <span class="score-label">القرآنية:</span>
+            <span class="score-value">${student.q || 0}</span>
+        </div>
+        
+        <div class="score-display">
+            <span class="score-label">التطويرية:</span>
+            <span class="score-value">${student.t || 0}</span>
+        </div>
+        
+        <div class="score-display">
+            <span class="score-label">الاجتماعية:</span>
+            <span class="score-value">${student.s || 0}</span>
+        </div>
+        
+        ${extraPointsDisplay}
+        
+        <div class="input-group">
+            <input type="text" id="newUsername" placeholder="اسم المستخدم الجديد">
+        </div>
+        <div class="input-group">
+            <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة">
+        </div>
+        <button onclick="changeCredentials('${student.username}')">تغيير اسم المستخدم وكلمة المرور</button>
+        
+        <button class="logout" onclick="logout()">تسجيل خروج</button>
+    `;
+    return div;
+}
+
+function changeCredentials(oldUsername) {
+    let newUsername = document.getElementById("newUsername").value.trim();
+    let newPassword = document.getElementById("newPassword").value.trim();
+    
+    if (!newUsername && !newPassword) {
+        alert("يرجى إدخال اسم مستخدم جديد أو كلمة مرور جديدة");
+        return;
+    }
+    
+    let student = students.find(s => s.username === oldUsername);
+    if (!student) {
+        alert("الطالب غير موجود!");
+        return;
+    }
+    
+    // التحقق إذا كان اسم المستخدم الجديد متاحاً
+    if (newUsername && newUsername !== oldUsername) {
+        if (students.find(s => s.username === newUsername) || newUsername === "aladel") {
+            alert("اسم المستخدم موجود مسبقاً");
+            return;
+        }
+    }
+    
+    // تحديث البيانات
+    if (newUsername) student.username = newUsername;
+    if (newPassword) student.password = newPassword;
+    
+    student.lastUpdate = Date.now();
+    
+    // إذا تم تغيير اسم المستخدم، تحديث بيانات الجلسة
+    if (newUsername && newUsername !== oldUsername) {
+        localStorage.setItem("username", newUsername);
+        username = newUsername;
+        
+        // تحديث قائمة المستخدمين المسجلين
+        const userIndex = registeredUsers.indexOf(oldUsername);
+        if (userIndex !== -1) {
+            registeredUsers[userIndex] = newUsername;
+            saveRegisteredUsers();
+        }
+    }
+    
+    saveStudents();
+    alert("تم تحديث البيانات بنجاح!");
+}
+
+function createAdminPanel(){
+    let adminDiv = document.createElement("div");
+    adminDiv.className = "admin-box";
+    
+    adminDiv.innerHTML = `
+        <h2>لوحة تحكم المدير</h2>
+        
+        <div class="toggle-container">
+            <span class="toggle-label">إخفاء النقاط الإضافية عن الطلاب:</span>
+            <label class="switch">
+                <input type="checkbox" id="hideExtraPointsToggle" ${settings.hideExtraPoints ? 'checked' : ''} onchange="toggleExtraPointsVisibility()">
+                <span class="slider"></span>
+            </label>
+        </div>
+        
+        <div class="password-toggle">
+            <span class="toggle-label">إخفاء كلمات مرور الطلاب:</span>
+            <label class="switch">
+                <input type="checkbox" id="hidePasswordsToggle" ${settings.hidePasswords ? 'checked' : ''} onchange="togglePasswordsVisibility()">
+                <span class="slider"></span>
+            </label>
+        </div>
+        
+        <button onclick="showAllStudents()">عرض جميع الطلاب</button>
+        <button onclick="showRanking()">عرض التصنيف</button>
+        <button onclick="resetAllScores()">إعادة تعيين جميع النقاط</button>
+        <button class="logout" onclick="logout()">تسجيل خروج</button>
+        
+        <div id="studentsList"></div>
+    `;
+    
+    return adminDiv;
+}
+
+function toggleExtraPointsVisibility() {
+    settings.hideExtraPoints = document.getElementById('hideExtraPointsToggle').checked;
+    saveSettings();
+    
+    // عند تغيير الإعداد، نقوم بإعادة حساب جميع المجاميع
+    students.forEach(student => {
+        calcTotal(student);
+    });
+    saveStudents();
+    
+    alert("تم تغيير الإعداد بنجاح!");
+    location.reload();
+}
+
+function togglePasswordsVisibility() {
+    settings.hidePasswords = document.getElementById('hidePasswordsToggle').checked;
+    saveSettings();
+    
+    if (document.getElementById("studentsList").innerHTML.includes("جميع الطلاب")) {
+        showAllStudents();
+    }
+}
+
+function showAllStudents(){
+    let studentsList = document.getElementById("studentsList");
+    studentsList.innerHTML = "<h3>جميع الطلاب:</h3>";
+    
+    students.forEach((student, i) => {
+        let studentDiv = document.createElement("div");
+        studentDiv.className = "student-management";
+        
+        // إظهار أو إخفاء كلمة المرور بناءً على الإعدادات
+        const passwordDisplay = settings.hidePasswords ? 
+            "••••" : student.password;
+        
+        studentDiv.innerHTML = `
+            <div class="student-info">
+                <h4>${student.username}</h4>
+                <p>كلمة المرور: ${passwordDisplay}</p>
+            </div>
+            <div class="student-scores">
+                <div class="score-item">
+                    <span>القرآنية:</span>
+                    <span><strong>${student.q || 0}</strong></span>
+                </div>
+                <div class="score-item">
+                    <span>التطويرية:</span>
+                    <span><strong>${student.t || 0}</strong></span>
+                </div>
+                <div class="score-item">
+                    <span>الاجتماعية:</span>
+                    <span><strong>${student.s || 0}</strong></span>
+                </div>
+                <div class="score-item">
+                    <span>الإضافية:</span>
+                    <span><strong>${student.a || 0}</strong></span>
+                </div>
+            </div>
+            <div class="student-info">
+                <p>المجموع: <strong>${student.total || 0}</strong> نقطة</p>
+                <p>آخر تحديث: ${formatDate(student.lastUpdate)}</p>
+            </div>
+            <div class="student-actions">
+                <button onclick="updateStudentPrompt('${student.username}')">تعديل النقاط</button>
+                <button class="delete-btn" onclick="deleteStudent('${student.username}')">حذف الحساب</button>
+            </div>
+        `;
+        studentsList.appendChild(studentDiv);
+    });
+}
+
+function formatDate(timestamp) {
+    if (!timestamp) return "غير معروف";
+    const date = new Date(timestamp);
+    return date.toLocaleString('ar-SA');
+}
+
+function updateStudentPrompt(username) {
+    let student = students.find(s => s.username === username);
+    if (!student) {
+        alert("الطالب غير موجود!");
+        return;
+    }
+    
+    let newQ = parseInt(prompt("أدخل النقاط القرآنية الجديدة:", student.q || 0)) || 0;
+    let newT = parseInt(prompt("أدخل النقاط التطويرية الجديدة:", student.t || 0)) || 0;
+    let newS = parseInt(prompt("أدخل النقاط الاجتماعية الجديدة:", student.s || 0)) || 0;
+    let newA = parseInt(prompt("أدخل النقاط الإضافية الجديدة:", student.a || 0)) || 0;
+    
+    student.q = newQ;
+    student.t = newT;
+    student.s = newS;
+    student.a = newA;
+    
+    student.lastUpdate = Date.now();
+    calcTotal(student);
+    saveStudents();
+    
+    alert("تم تحديث درجات الطالب!");
+    showAllStudents();
+}
+
+function deleteStudent(username) {
+    if(confirm(`هل أنت متأكد من أنك تريد حذف حساب ${username}؟ هذا الإجراء لا يمكن التراجع عنه.`)) {
+        // إزالة من قائمة الطلاب
+        students = students.filter(student => student.username !== username);
+        
+        // إزالة من قائمة المستخدمين المسجلين
+        registeredUsers = registeredUsers.filter(user => user !== username);
+        
+        // حفظ التغييرات
+        saveStudents();
+        saveRegisteredUsers();
+        
+        alert(`تم حذف حساب ${username} بنجاح!`);
+        showAllStudents();
+    }
+}
+
+function showRanking(){
+    let studentsList = document.getElementById("studentsList");
+    studentsList.innerHTML = "<h3>تصنيف الطلاب:</h3>";
+    
+    // فرز الطلاب حسب المجموع مع مراعاة إخفاء النقاط الإضافية
+    let sortedStudents = [...students];
+    sortedStudents.forEach(student => {
+        // حساب المجموع بناءً على الإعدادات الحالية
+        if (settings.hideExtraPoints) {
+            student.displayTotal = (parseInt(student.q)||0) + (parseInt(student.t)||0) + (parseInt(student.s)||0);
+        } else {
+            student.displayTotal = student.total || 0;
+        }
+    });
+    sortedStudents.sort((a, b) => (b.displayTotal || 0) - (a.displayTotal || 0));
+    
+    sortedStudents.forEach((student, index) => {
+        let rankDiv = document.createElement("div");
+        rankDiv.className = "student-card";
+        
+        let medalClass = "";
+        if(index === 0) medalClass = "gold";
+        else if(index === 1) medalClass = "silver";
+        else if(index === 2) medalClass = "bronze";
+        
+        rankDiv.innerHTML = `
+            <div>
+                ${medalClass ? `<span class="medal ${medalClass}">${index + 1}</span>` : `<span>${index + 1}.</span>`}
+                <span>${student.username}</span>
+            </div>
+            <span><strong>${student.displayTotal || 0}</strong> نقطة</span>
+        `;
+        studentsList.appendChild(rankDiv);
+    });
+}
+
+function resetAllScores(){
+    if(confirm("هل أنت متأكد من أنك تريد إعادة تعيين جميع النقاط؟")) {
+        students.forEach(student => {
+            student.q = 0;
+            student.t = 0;
+            student.s = 0;
+            student.a = 0;
+            student.total = 0;
+            student.lastUpdate = Date.now();
+        });
+        saveStudents();
+        
+        alert("تم إعادة تعيين جميع النقاط!");
+        location.reload();
+    }
+}
+
+function logout(){ 
+    if(confirm("هل تريد تسجيل الخروج؟")) {
+        localStorage.removeItem("username"); 
+        window.location.href = "index.html"; 
+    }
+}
+
+function changeImage(input, user){
+    if(input.files && input.files[0]){
+        // التحقق من حجم الصورة
+        if(input.files[0].size > 2 * 1024 * 1024) {
+            alert("حجم الصورة يجب أن يكون أقل من 2MB");
+            return;
+        }
+        
+        let reader = new FileReader();
+        reader.onload = function(e){
+            let student = students.find(s => s.username === user);
+            if (student) {
+                student.image = e.target.result;
+                student.lastUpdate = Date.now();
+                saveStudents();
+                
+                alert("تم تحديث الصورة بنجاح!");
+                location.reload();
+            }
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// تهيئة الواجهة
+function initUI() {
+    let container = document.getElementById("container");
+    let welcomeMsg = document.getElementById("welcomeMsg");
+    welcomeMsg.textContent += username;
+    container.innerHTML = '';
+
+    if(username === "aladel"){
+        container.appendChild(createAdminPanel());
+    } else {
+        let student = students.find(s => s.username === username);
+        if(student) {
+            container.appendChild(createStudentProfile(student));
+        } else {
+            container.innerHTML = "<p>لم يتم العثور على بيانات الطالب</p>";
+        }
+    }
+}
+
+// بدء تحميل البيانات عند فتح الصفحة
+document.addEventListener('DOMContentLoaded', function() {
+    // تهيئة الواجهة بعد فترة قصيرة
+    setTimeout(initUI, 100);
+});
+</script>
+</body>
+</html>
